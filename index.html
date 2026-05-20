@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Menú de Juegos</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: black;
+  color: #00ffcc;
+  text-align: center;
+}
+
+.seccion {
+  display: none;
+}
+
+.activo {
+  display: block;
+}
+
+button {
+  margin: 10px;
+  padding: 10px;
+  background: #00ffcc;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+canvas {
+  background: #222;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎮 MENÚ DE JUEGOS</h1>
+<h2>Autor: Oscar Gomez</h2>
+
+<!-- MENÚ -->
+<div id="menu" class="activo">
+  <button onclick="mostrar('limones')">🍋 Juego Limones</button>
+  <button onclick="mostrar('cazando')">🐱 Juego Cazando</button>
+</div>
+
+<!-- JUEGO LIMONES -->
+<div id="limones" class="seccion">
+  <h2>🍋 Atrapar Limones</h2>
+  <canvas id="canvasLimones" width="600" height="400"></canvas><br>
+
+  <button onclick="moverIzquierda()">⬅</button>
+  <button onclick="moverDerecha()">➡</button>
+  <button onclick="volver()">🔙 Volver</button>
+
+  <p>Puntaje: <span id="puntaje">0</span></p>
+  <p>Vidas: <span id="vidas">3</span></p>
+</div>
+
+<!-- JUEGO CAZANDO -->
+<div id="cazando" class="seccion">
+  <h2>🐱 Juego Cazando</h2>
+  <canvas id="canvasCazando" width="600" height="400"></canvas><br>
+
+  <button onclick="moverArriba()">⬆</button>
+  <button onclick="moverAbajo()">⬇</button>
+  <button onclick="moverIzquierda2()">⬅</button>
+  <button onclick="moverDerecha2()">➡</button>
+  <button onclick="volver()">🔙 Volver</button>
+
+  <p>Puntos: <span id="puntos">0</span></p>
+</div>
+
+<script>
+// --------- CAMBIAR SECCIONES ---------
+function mostrar(seccion) {
+  document.getElementById("menu").classList.remove("activo");
+  document.getElementById(seccion).classList.add("activo");
+}
+
+function volver() {
+  document.getElementById("menu").classList.add("activo");
+  document.querySelectorAll(".seccion").forEach(s => s.classList.remove("activo"));
+}
+
+// ================== JUEGO LIMONES ==================
+let canvasL = document.getElementById("canvasLimones");
+let ctxL = canvasL.getContext("2d");
+
+let x = 250;
+let limonX = 200;
+let limonY = 0;
+let puntaje = 0;
+let vidas = 3;
+
+function dibujarLimones() {
+  ctxL.clearRect(0,0,600,400);
+
+  // personaje
+  ctxL.fillStyle="red";
+  ctxL.fillRect(x,350,50,30);
+
+  // limon
+  ctxL.fillStyle="yellow";
+  ctxL.fillRect(limonX,limonY,20,20);
+
+  limonY += 5;
+
+  // colision
+  if(limonY > 350 && limonX > x && limonX < x+50){
+    puntaje++;
+    document.getElementById("puntaje").textContent = puntaje;
+    reiniciarLimon();
+  }
+
+  if(limonY > 400){
+    vidas--;
+    document.getElementById("vidas").textContent = vidas;
+    reiniciarLimon();
+  }
+
+  if(vidas <= 0){
+    alert("GAME OVER");
+    vidas = 3;
+    puntaje = 0;
+  }
+
+  requestAnimationFrame(dibujarLimones);
+}
+
+function reiniciarLimon(){
+  limonY = 0;
+  limonX = Math.random()*580;
+}
+
+function moverIzquierda(){
+  x -= 20;
+}
+
+function moverDerecha(){
+  x += 20;
+}
+
+dibujarLimones();
+
+
+// ================== JUEGO CAZANDO ==================
+let canvasC = document.getElementById("canvasCazando");
+let ctxC = canvasC.getContext("2d");
+
+let gato = {x:200,y:200};
+let raton = {x:100,y:100};
+let puntos = 0;
+
+function dibujarCazando(){
+  ctxC.clearRect(0,0,600,400);
+
+  ctxC.fillStyle="red";
+  ctxC.fillRect(gato.x,gato.y,40,40);
+
+  ctxC.fillStyle="green";
+  ctxC.fillRect(raton.x,raton.y,30,30);
+
+  // colision
+  if(
+    gato.x < raton.x+30 &&
+    gato.x+40 > raton.x &&
+    gato.y < raton.y+30 &&
+    gato.y+40 > raton.y
+  ){
+    puntos++;
+    document.getElementById("puntos").textContent = puntos;
+    raton.x = Math.random()*560;
+    raton.y = Math.random()*360;
+  }
+
+  requestAnimationFrame(dibujarCazando);
+}
+
+function moverArriba(){gato.y-=10;}
+function moverAbajo(){gato.y+=10;}
+function moverIzquierda2(){gato.x-=10;}
+function moverDerecha2(){gato.x+=10;}
+
+dibujarCazando();
+
+</script>
+
+</body>
+</html>
